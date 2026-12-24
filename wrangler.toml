@@ -1,0 +1,25 @@
+name = "breakroom"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# The address Breakroom lives at (the radii-office.com site must be in the same Cloudflare account)
+routes = [
+  { pattern = "breakroom.radii-office.com", custom_domain = true },
+]
+
+[vars]
+# Sign in with Phosphor goes through here, the same way Mango does it
+PHOSPHOR_URL = "https://phosphor.radii-office.com"
+# Allow list. Leave empty and Breakroom is unlisted (anyone with the link can play).
+# Put Phosphor usernames here, separated by commas, and Breakroom needs sign-in plus being on the list.
+ALLOWED = ""
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "breakroom-db"
+database_id = "a3b2123e-ba72-4c49-adf6-66d09fb7cf32"

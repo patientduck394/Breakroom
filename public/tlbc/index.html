@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Brain Cell</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="An incremental idle game where you play the last remaining brain cell, clicking to generate Brainpower, buying new cell types, connecting them into neural pathways and researching your way up to comprehending the universe. Dark scientific-instrument look with a cute wobbly pink cell at the centre of a glowing neural network. Similar to clicker and idle games with upgrades, research, random events and prestige resets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="#ff8fab"/><circle cx="15" cy="18" r="3.2" fill="#fff"/><circle cx="25" cy="18" r="3.2" fill="#fff"/><circle cx="15.6" cy="18.4" r="1.5" fill="#2a1520"/><circle cx="25.6" cy="18.4" r="1.5" fill="#2a1520"/><path d="M16 25q4 3 8 0" stroke="#5a1f33" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div><h1>The Last Brain Cell</h1><span id="msName" class="ms-name">Single Brain Cell</span></div>
+    </div>
+    <div class="stat bp">
+      <span class="lbl">Brainpower</span>
+      <span class="val" id="bpVal">0</span>
+      <span class="sub"><b id="bpsVal">0</b> per second</span>
+    </div>
+    <div class="stat ins" id="insBox" hidden>
+      <span class="lbl">Insight</span>
+      <span class="val" id="insVal">0</span>
+      <span class="sub"><b id="ipsVal">0</b> per second</span>
+    </div>
+    <div class="stat enl" id="enlBox" hidden>
+      <span class="lbl">Enlightenment</span>
+      <span class="val" id="enlVal">0</span>
+      <span class="sub" id="enlSub"></span>
+    </div>
+    <div class="ms">
+      <div class="ms-row"><span>Next: <b id="msNext">Basic Awareness</b></span><span id="msPct">0%</span></div>
+      <div class="bar"><i id="msBar"></i></div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="muteBtn" aria-label="Mute sound" title="Mute / unmute"></button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings and save">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stage" id="stage" aria-label="Your brain">
+      <canvas id="brain"></canvas>
+      <button class="sr-only" id="thinkBtn">Think (generate Brainpower)</button>
+      <div class="effects" id="effects"></div>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="stage-info">
+        <span>Click <b id="clickVal">1</b></span>
+        <span id="autoInfo" hidden>Auto <b id="autoVal">0</b>/s</span>
+        <span>Multiplier <b id="multVal">x1</b></span>
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="banner" id="banner" aria-live="polite"></div>
+      <div class="ticker"><span id="tickerText"></span></div>
+    </section>
+
+    <aside class="panel">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <div class="tab-body">
+        <section class="tab" id="tab-cells">
+          <div class="tab-head">
+            <div><h2>Cells</h2><p>Recruit cells. Each one makes the brain a little less empty.</p></div>
+            <div class="seg" id="buyAmt" role="group" aria-label="Buy amount">
+              <button data-amt="1">x1</button><button data-amt="10">x10</button><button data-amt="25">x25</button><button data-amt="max">Max</button>
+            </div>
+          </div>
+          <div class="list" id="cellList"></div>
+        </section>
+
+        <section class="tab" id="tab-upgrades" hidden>
+          <div class="tab-head">
+            <div><h2>Upgrades</h2><p>Permanent improvements for this run. Costs rise with each level.</p></div>
+            <label class="switch" id="autoUpgWrap" hidden><input type="checkbox" id="autoUpg"><span>Auto-buy</span></label>
+          </div>
+          <div class="list" id="upgList"></div>
+        </section>
+
+        <section class="tab" id="tab-research" hidden>
+          <div class="tab-head">
+            <div><h2>Research</h2><p>Spend <b class="ins-c">Insight</b> to discover new cells, mechanics and automation.</p></div>
+            <label class="switch" id="autoResWrap" hidden><input type="checkbox" id="autoRes"><span>Auto-research</span></label>
+          </div>
+          <div class="res-summary" id="resSummary"></div>
+          <div id="resBranches"></div>
+        </section>
+
+        <section class="tab" id="tab-network" hidden>
+          <div class="tab-head">
+            <div><h2>Neural network</h2><p>Connect two cell types to form a pathway. Click two clusters in the brain, or use the list below.</p></div>
+          </div>
+          <div class="net-summary" id="netSummary"></div>
+          <div class="list" id="pathList"></div>
+          <p class="muted small" id="pathMore"></p>
+        </section>
+
+        <section class="tab" id="tab-stats" hidden>
+          <div class="tab-head"><div><h2>Statistics</h2><p>Everything this brain has achieved, measured precisely.</p></div></div>
+          <div id="statsBody"></div>
+        </section>
+
+        <section class="tab" id="tab-enlighten" hidden>
+          <div class="tab-head"><div><h2>Enlightenment</h2><p>Let go of everything. Come back wiser.</p></div></div>
+          <div class="enl-card" id="enlCard">
+            <div class="enl-gain"><span class="lbl">Enlightenment on reset</span><b id="enlGain">0</b><span class="sub" id="enlNext"></span></div>
+            <button class="btn primary big" id="prestigeBtn">Achieve Enlightenment</button>
+            <div class="enl-cols">
+              <div><h3>Resets</h3><ul><li>Brainpower and Insight</li><li>All cells and upgrades</li><li>Research (except permanent ones)</li><li>Milestones for this run</li><li>Pathways (unless Eidetic Memory)</li></ul></div>
+              <div><h3>Kept</h3><ul><li>Enlightenment and perks</li><li>+5% production per Enlightenment ever earned</li><li>Permanent research effects</li><li>Lifetime statistics and settings</li></ul></div>
+            </div>
+          </div>
+          <h3 class="sec-title">Perks <span class="muted" id="perkPts"></span></h3>
+          <div class="list" id="perkList"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot" hidden></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/events.js"></script>
+<script src="js/network.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
