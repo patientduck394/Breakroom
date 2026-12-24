@@ -102,6 +102,16 @@ async function api(req, env, url) {
       await rate(env, 'save:' + u.id, 180, 60);
       const b = await readJson(req, 66 * 1024), save = b.save;
       if (typeof save !== 'string' || save.length < 8 || save.length > 64 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(save)) bad('That does not look like a save!', 400);
+      // A game may say which version it last saw ("base", 0 for none). If the account has moved on since, nothing is overwritten and the newer save is sent back.
+      if (b.base !== undefined) {
+        const base = Number(b.base) || 0, at = Math.max(Date.now(), base + 1);
+        const r = base
+          ? await run(env, 'UPDATE saves SET save=?, updated=? WHERE user_id=? AND game=? AND updated=?', save, at, u.id, game, base)
+          : await run(env, 'INSERT INTO saves(user_id,game,save,updated) VALUES(?,?,?,?) ON CONFLICT(user_id,game) DO NOTHING', u.id, game, save, at);
+        if (r.meta.changes) return json({ ok: true, updatedAt: at });
+        const row = await first(env, 'SELECT save, updated FROM saves WHERE user_id=? AND game=?', u.id, game);
+        return json({ error: 'This save changed somewhere else!', save: row ? row.save : null, updatedAt: row ? row.updated : 0 }, 409);
+      }
       const now = Date.now();
       await run(env, 'INSERT INTO saves(user_id,game,save,updated) VALUES(?,?,?,?) ON CONFLICT(user_id,game) DO UPDATE SET save=excluded.save, updated=excluded.updated', u.id, game, save, now);
       return json({ ok: true, updatedAt: now });
